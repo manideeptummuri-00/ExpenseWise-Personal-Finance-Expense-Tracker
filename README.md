@@ -73,21 +73,13 @@ User (1) ──< Category (1) ──< Expense
 - `Expense` belongs to a `User` and a `Category`
 - `Budget` is scoped per `User`, `Category`, `month`, `year`
 
-## Possible Extensions (good talking points in an interview)
+## Possible Extensions 
 
 - Export expenses to CSV/PDF
 - Recurring expenses / subscriptions tracking
 - Multi-currency support
 - Email/notification alerts when nearing budget limit
 - Deploy to Render/Railway/Heroku with PostgreSQL
-
-## Resume Bullet Points
-
-You can adapt these for your resume:
-
-- Built a full-stack expense tracking web app using **Flask** and **SQLAlchemy**,
-  implementing user authentication, RESTful routes, and a normalized relational
-  schema across 4 related tables.
 - Designed budget-tracking logic with real-time progress indicators and
   over-budget alerts, using SQL aggregate queries (`GROUP BY`, `SUM`) to compute
   category-wise and month-over-month spending trends.
