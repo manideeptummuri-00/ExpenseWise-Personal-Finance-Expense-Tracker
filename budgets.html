@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Budgets - ExpenseWise{% endblock %}
+{% block content %}
+<h2 class="mb-4">Budgets</h2>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="card-title">Set Budget</h6>
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.category_id.label(class="form-label") }}
+                        {{ form.category_id(class="form-select") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.amount.label(class="form-label") }}
+                        {{ form.amount(class="form-control", step="0.01") }}
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            {{ form.month.label(class="form-label") }}
+                            {{ form.month(class="form-select") }}
+                        </div>
+                        <div class="col">
+                            {{ form.year.label(class="form-label") }}
+                            {{ form.year(class="form-control") }}
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mt-3">Save Budget</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="card-title">Your Budgets</h6>
+                <table class="table table-sm">
+                    <thead><tr><th>Category</th><th>Period</th><th class="text-end">Amount</th><th></th></tr></thead>
+                    <tbody>
+                    {% for b in budgets %}
+                        <tr>
+                            <td>{{ b.category.name }}</td>
+                            <td>{{ b.month }}/{{ b.year }}</td>
+                            <td class="text-end">₹{{ '%.2f'|format(b.amount) }}</td>
+                            <td class="text-end">
+                                <form method="POST" action="{{ url_for('delete_budget', budget_id=b.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

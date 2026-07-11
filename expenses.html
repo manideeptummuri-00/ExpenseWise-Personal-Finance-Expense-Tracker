@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Expenses - ExpenseWise{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Expenses</h2>
+    <a href="{{ url_for('add_expense') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Expense</a>
+</div>
+
+<div class="mb-3">
+    <form class="d-flex gap-2" method="get">
+        <select name="category_id" class="form-select w-auto" onchange="this.form.submit()">
+            <option value="">All Categories</option>
+            {% for c in categories %}
+                <option value="{{ c.id }}" {% if selected_category == c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if expenses %}
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Date</th><th>Category</th><th>Description</th><th class="text-end">Amount</th><th></th></tr>
+            </thead>
+            <tbody>
+            {% for e in expenses %}
+                <tr>
+                    <td>{{ e.date.strftime('%d %b %Y') }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ e.category.name }}</span></td>
+                    <td class="text-muted">{{ e.description or '—' }}</td>
+                    <td class="text-end fw-semibold">₹{{ '%.2f'|format(e.amount) }}</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('edit_expense', expense_id=e.id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                        <form method="POST" action="{{ url_for('delete_expense', expense_id=e.id) }}" class="d-inline" onsubmit="return confirm('Delete this expense?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p class="text-muted mb-0">No expenses found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

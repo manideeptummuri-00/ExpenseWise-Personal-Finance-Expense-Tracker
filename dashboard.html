@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - ExpenseWise{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Dashboard <small class="text-muted fs-6">{{ current_month_label }}</small></h2>
+    <a href="{{ url_for('add_expense') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Expense</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Total Spent This Month</div>
+                <div class="fs-3 fw-bold">₹{{ '%.2f'|format(total_spent) }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Total Budget</div>
+                <div class="fs-3 fw-bold">₹{{ '%.2f'|format(total_budget) }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Remaining</div>
+                <div class="fs-3 fw-bold {% if total_budget - total_spent < 0 %}text-danger{% else %}text-success{% endif %}">
+                    ₹{{ '%.2f'|format(total_budget - total_spent) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="card-title">Spending by Category</h6>
+                <canvas id="categoryChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="card-title">6-Month Trend</h6>
+                <canvas id="trendChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="card-title">Budget Progress</h6>
+                {% if budget_progress %}
+                    {% for b in budget_progress %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>{{ b.category }}{% if b.over %} <i class="bi bi-exclamation-triangle-fill text-danger"></i>{% endif %}</span>
+                            <span>₹{{ '%.2f'|format(b.spent) }} / ₹{{ '%.2f'|format(b.budget) }}</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar {% if b.over %}bg-danger{% elif b.pct > 80 %}bg-warning{% else %}bg-success{% endif %}"
+                                 style="width: {{ b.pct }}%;"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No budgets set for this month. <a href="{{ url_for('budgets') }}">Set one now</a>.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="card-title">Recent Expenses</h6>
+                {% if recent_expenses %}
+                <table class="table table-sm">
+                    <tbody>
+                    {% for e in recent_expenses %}
+                        <tr>
+                            <td>{{ e.date.strftime('%b %d') }}</td>
+                            <td>{{ e.category.name }}</td>
+                            <td class="text-muted small">{{ e.description or '—' }}</td>
+                            <td class="text-end fw-semibold">₹{{ '%.2f'|format(e.amount) }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                    <p class="text-muted">No expenses yet. <a href="{{ url_for('add_expense') }}">Add your first one</a>.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const categoryLabels = {{ by_category | map(attribute=0) | list | tojson }};
+const categoryValues = {{ by_category | map(attribute=1) | list | tojson }};
+
+new Chart(document.getElementById('categoryChart'), {
+    type: 'doughnut',
+    data: {
+        labels: categoryLabels,
+        datasets: [{
+            data: categoryValues,
+            backgroundColor: ['#6366f1','#22c55e','#f59e0b','#ef4444','#06b6d4','#a855f7','#ec4899','#84cc16'],
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+
+const trendLabels = {{ trend | map(attribute='label') | list | tojson }};
+const trendValues = {{ trend | map(attribute='total') | list | tojson }};
+
+new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+        labels: trendLabels,
+        datasets: [{
+            label: 'Total Spent',
+            data: trendValues,
+            borderColor: '#6366f1',
+            backgroundColor: 'rgba(99,102,241,0.15)',
+            fill: true,
+            tension: 0.3,
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+});
+</script>
+{% endblock %}

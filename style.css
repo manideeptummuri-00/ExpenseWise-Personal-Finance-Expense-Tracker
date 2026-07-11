@@ -1,0 +1,29 @@
+body {
+    background-color: #f5f6fa;
+}
+
+.app-navbar {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+}
+
+.auth-card {
+    margin-top: 8vh;
+    border: none;
+    border-radius: 14px;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+}
+
+.stat-card {
+    border-left: 4px solid #6366f1;
+}
+
+.table thead th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: #888;
+    border-bottom-width: 1px;
+}
